@@ -1,5 +1,6 @@
 package com.libreria.libreria2.api;
 
+import com.libreria.libreria2.model.AuthResponse;
 import com.libreria.libreria2.model.LoginRequest;
 import com.libreria.libreria2.model.RegistroRequest;
 import com.libreria.libreria2.model.UsuarioResponse;
@@ -15,7 +16,7 @@ public interface UsuarioApi {
 
     //200  Login luego devolvemos el JWT
     @PostMapping("/login")
-    ResponseEntity<UsuarioResponse>login(@Valid @RequestBody LoginRequest request);
+    ResponseEntity<AuthResponse>login(@Valid @RequestBody LoginRequest request);
 
     //200 si el email esta libre
     @GetMapping("/disponible")

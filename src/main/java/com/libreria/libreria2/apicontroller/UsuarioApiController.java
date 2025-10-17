@@ -1,6 +1,7 @@
 package com.libreria.libreria2.apicontroller;
 
 import com.libreria.libreria2.api.UsuarioApi;
+import com.libreria.libreria2.model.AuthResponse;
 import com.libreria.libreria2.model.LoginRequest;
 import com.libreria.libreria2.model.RegistroRequest;
 import com.libreria.libreria2.model.UsuarioResponse;
@@ -21,7 +22,7 @@ public class UsuarioApiController implements UsuarioApi {
     }
 
     @Override
-    public ResponseEntity<UsuarioResponse> login(LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(LoginRequest request) {
         var resp = usuarioService.login(request);
         return ResponseEntity.ok(resp);
     }

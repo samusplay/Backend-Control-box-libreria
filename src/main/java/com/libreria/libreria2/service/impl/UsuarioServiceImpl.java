@@ -1,10 +1,12 @@
 package com.libreria.libreria2.service.impl;
 
 import com.libreria.libreria2.entity.Usuario;
+import com.libreria.libreria2.model.AuthResponse;
 import com.libreria.libreria2.model.LoginRequest;
 import com.libreria.libreria2.model.RegistroRequest;
 import com.libreria.libreria2.model.UsuarioResponse;
 import com.libreria.libreria2.repository.UsuarioRepository;
+import com.libreria.libreria2.security.JwtUtil;
 import com.libreria.libreria2.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,6 +19,7 @@ import java.util.Optional;
 public class UsuarioServiceImpl implements UsuarioService {
     //Inyectamos clases para manejarlas en la Logica
     private final UsuarioRepository usuarioRepository;
+    private final JwtUtil jwtUtil;
     private final BCryptPasswordEncoder passwordEncoder=new BCryptPasswordEncoder();
 
     @Override
@@ -38,7 +41,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     }
 
     @Override
-    public UsuarioResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
         //Buscar el Usuario por email
         Optional<Usuario>usuarioOpt=usuarioRepository.findByEmail(request.getEmail().toLowerCase());
         if(usuarioOpt.isEmpty()){
@@ -50,8 +53,22 @@ public class UsuarioServiceImpl implements UsuarioService {
         if(!passwordEncoder.matches(request.getPassword(),usuario.getPasswordHash())){
             throw  new RuntimeException("Contraseña incorrecta");
         }
+        // Generar Token Jwt
+        String token= jwtUtil.generateToken(usuario.getEmail(),usuario.getRol());
 
-        return mapToResponse(usuario);
+        //Generamos el mapeo
+        UsuarioResponse userResponese=new UsuarioResponse(
+                //Hay que respetar el orden
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getEmail(),
+                usuario.getRol(),
+                usuario.getFechaRegistro(),
+                usuario.getFotoPerfil()
+
+        );
+        return new AuthResponse("Bearer",token,3600,userResponese);
+
 
     }
 
